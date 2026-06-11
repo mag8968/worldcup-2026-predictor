@@ -1,0 +1,1065 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Cup 2026 Predictor</title>
+  <style>
+    :root {
+      --bg: #f6f5ef;
+      --ink: #17202a;
+      --muted: #607080;
+      --line: #d7d1c1;
+      --panel: #ffffff;
+      --green: #0f7b54;
+      --green-2: #075b41;
+      --gold: #d59b28;
+      --red: #b94141;
+      --blue: #1d4f91;
+      --shadow: 0 16px 40px rgba(27, 43, 57, .12);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background:
+        linear-gradient(90deg, rgba(15, 123, 84, .08) 1px, transparent 1px),
+        linear-gradient(0deg, rgba(15, 123, 84, .08) 1px, transparent 1px),
+        var(--bg);
+      background-size: 48px 48px;
+      color: var(--ink);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    header {
+      background: #123f31;
+      color: #fff;
+      padding: 28px clamp(18px, 4vw, 52px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      box-shadow: 0 12px 28px rgba(13, 35, 29, .22);
+    }
+
+    .header-row {
+      display: flex;
+      align-items: end;
+      justify-content: space-between;
+      gap: 18px;
+      max-width: 1420px;
+      margin: 0 auto;
+    }
+
+    h1, h2, h3 { margin: 0; letter-spacing: 0; }
+
+    h1 {
+      font-size: clamp(1.7rem, 3vw, 3rem);
+      line-height: 1;
+    }
+
+    .subtitle {
+      color: #dbe9df;
+      margin-top: 8px;
+      max-width: 820px;
+      line-height: 1.45;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    button {
+      border: 0;
+      background: var(--green);
+      color: white;
+      min-height: 40px;
+      padding: 0 14px;
+      border-radius: 6px;
+      font-weight: 750;
+      cursor: pointer;
+    }
+
+    button.secondary {
+      background: rgba(255, 255, 255, .12);
+      border: 1px solid rgba(255, 255, 255, .3);
+    }
+
+    button.danger {
+      background: #7b1e26;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--gold);
+      outline-offset: 2px;
+    }
+
+    main {
+      width: min(1420px, calc(100% - 28px));
+      margin: 24px auto 48px;
+      display: grid;
+      gap: 20px;
+    }
+
+    .status-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .metric {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: var(--shadow);
+    }
+
+    .metric span {
+      color: var(--muted);
+      display: block;
+      font-size: .84rem;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .metric strong {
+      display: block;
+      margin-top: 7px;
+      font-size: 1.5rem;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 2px;
+    }
+
+    .tab {
+      background: var(--panel);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      white-space: nowrap;
+    }
+
+    .tab.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #fff;
+    }
+
+    .section {
+      display: none;
+    }
+
+    .section.active {
+      display: grid;
+      gap: 20px;
+    }
+
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .group-card, .wide-panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .group-head {
+      background: #eef4ed;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 32px;
+      min-height: 28px;
+      border-radius: 6px;
+      background: var(--green);
+      color: #fff;
+      font-weight: 850;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    th, td {
+      border-bottom: 1px solid #ece7da;
+      padding: 8px;
+      text-align: right;
+      white-space: nowrap;
+    }
+
+    th:first-child, td:first-child,
+    th:nth-child(2), td:nth-child(2) {
+      text-align: left;
+    }
+
+    th {
+      color: var(--muted);
+      font-size: .72rem;
+      text-transform: uppercase;
+    }
+
+    tr.qualified { background: rgba(15, 123, 84, .08); }
+    tr.third-good { background: rgba(213, 155, 40, .13); }
+
+    .matches {
+      padding: 14px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .match {
+      border: 1px solid #e5dfd0;
+      border-radius: 8px;
+      padding: 10px;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 58px 18px 58px minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
+      background: #fffdf8;
+    }
+
+    .match strong {
+      overflow-wrap: anywhere;
+    }
+
+    .match .right {
+      text-align: right;
+    }
+
+    .match input {
+      width: 58px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      min-height: 36px;
+      padding: 6px;
+      font: inherit;
+      text-align: center;
+      background: #fff;
+    }
+
+    .match small {
+      grid-column: 1 / -1;
+      color: var(--muted);
+      font-weight: 650;
+    }
+
+    .match select {
+      grid-column: 1 / -1;
+      min-height: 36px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 6px 8px;
+      font: inherit;
+      background: #fff;
+    }
+
+    .wide-panel {
+      padding: 18px;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-bottom: 14px;
+    }
+
+    .panel-head p {
+      margin: 6px 0 0;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .third-list, .qualified-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 10px 12px;
+      background: #fffdf8;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .pill span {
+      color: var(--muted);
+      font-weight: 750;
+      font-size: .8rem;
+    }
+
+    .knockout-round {
+      display: grid;
+      gap: 12px;
+    }
+
+    .round-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .round-title span {
+      color: var(--muted);
+      font-weight: 750;
+    }
+
+    .ko-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .ko-card {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      padding: 12px;
+      display: grid;
+      gap: 10px;
+    }
+
+    .ko-card.locked {
+      opacity: .62;
+      background: #f9f7f0;
+    }
+
+    .ko-card h3 {
+      font-size: .9rem;
+      color: var(--muted);
+    }
+
+    .winner {
+      color: var(--green-2);
+      font-weight: 850;
+    }
+
+    .champion {
+      background: linear-gradient(135deg, #123f31, #1d4f91);
+      color: #fff;
+      border-radius: 8px;
+      padding: 22px;
+      box-shadow: var(--shadow);
+      min-height: 104px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+    }
+
+    .champion h2 {
+      font-size: clamp(1.4rem, 3vw, 2.4rem);
+    }
+
+    .note {
+      color: var(--muted);
+      line-height: 1.5;
+      margin: 0;
+    }
+
+    .source {
+      font-size: .86rem;
+    }
+
+    a { color: var(--blue); }
+
+    @media (max-width: 1100px) {
+      .groups { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .ko-grid, .third-list, .qualified-list, .status-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      header { position: static; }
+      .header-row, .panel-head, .champion {
+        align-items: stretch;
+        flex-direction: column;
+      }
+      .controls { justify-content: stretch; }
+      .controls button { flex: 1; }
+      .groups, .ko-grid, .third-list, .qualified-list, .status-grid { grid-template-columns: 1fr; }
+      .match {
+        grid-template-columns: minmax(0, 1fr) 52px 14px 52px minmax(0, 1fr);
+      }
+      .match input { width: 52px; }
+      table { font-size: .82rem; }
+      th, td { padding: 7px 5px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>World Cup 2026 Predictor</h1>
+        <p class="subtitle">Enter score predictions for the group stage. The app calculates standings, picks the eight best third-place teams, builds the knockout bracket, and unlocks the next predictions until the final.</p>
+      </div>
+      <div class="controls">
+        <button id="saveBtn" type="button">Save</button>
+        <button id="demoBtn" class="secondary" type="button">Demo Fill</button>
+        <button id="resetBtn" class="danger" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="status-grid" id="metrics"></section>
+
+    <nav class="tabs" aria-label="Views">
+      <button class="tab active" type="button" data-tab="groups">Groups</button>
+      <button class="tab" type="button" data-tab="qualified">Qualified</button>
+      <button class="tab" type="button" data-tab="knockout">Knockout</button>
+      <button class="tab" type="button" data-tab="rules">Rules</button>
+    </nav>
+
+    <section class="section active" id="groups"></section>
+    <section class="section" id="qualified"></section>
+    <section class="section" id="knockout"></section>
+    <section class="section" id="rules"></section>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "worldcup-2026-predictor-v1";
+    const GROUPS = {
+      A: ["Mexico", "South Africa", "South Korea", "Czech Republic"],
+      B: ["Canada", "Bosnia and Herzegovina", "Qatar", "Switzerland"],
+      C: ["Brazil", "Morocco", "Haiti", "Scotland"],
+      D: ["United States", "Paraguay", "Australia", "Turkey"],
+      E: ["Germany", "Curacao", "Ivory Coast", "Ecuador"],
+      F: ["Netherlands", "Japan", "Sweden", "Tunisia"],
+      G: ["Belgium", "Egypt", "Iran", "New Zealand"],
+      H: ["Spain", "Cape Verde", "Saudi Arabia", "Uruguay"],
+      I: ["France", "Senegal", "Iraq", "Norway"],
+      J: ["Argentina", "Algeria", "Austria", "Jordan"],
+      K: ["Portugal", "DR Congo", "Uzbekistan", "Colombia"],
+      L: ["England", "Croatia", "Ghana", "Panama"]
+    };
+
+    const ROUND_NAMES = {
+      r32: "Round of 32",
+      r16: "Round of 16",
+      qf: "Quarterfinals",
+      sf: "Semifinals",
+      third: "Third Place",
+      final: "Final"
+    };
+
+    const GROUP_PAIRINGS = [
+      [0, 1, "Matchday 1"],
+      [2, 3, "Matchday 1"],
+      [0, 2, "Matchday 2"],
+      [3, 1, "Matchday 2"],
+      [3, 0, "Matchday 3"],
+      [1, 2, "Matchday 3"]
+    ];
+
+    const R32 = [
+      { id: 73, a: { type: "rank", group: "A", rank: 2 }, b: { type: "rank", group: "B", rank: 2 } },
+      { id: 74, a: { type: "rank", group: "E", rank: 1 }, b: { type: "third", groups: ["A", "B", "C", "D", "F"] } },
+      { id: 75, a: { type: "rank", group: "F", rank: 1 }, b: { type: "rank", group: "C", rank: 2 } },
+      { id: 76, a: { type: "rank", group: "C", rank: 1 }, b: { type: "rank", group: "F", rank: 2 } },
+      { id: 77, a: { type: "rank", group: "I", rank: 1 }, b: { type: "third", groups: ["C", "D", "F", "G", "H"] } },
+      { id: 78, a: { type: "rank", group: "E", rank: 2 }, b: { type: "rank", group: "I", rank: 2 } },
+      { id: 79, a: { type: "rank", group: "A", rank: 1 }, b: { type: "third", groups: ["C", "E", "F", "H", "I"] } },
+      { id: 80, a: { type: "rank", group: "L", rank: 1 }, b: { type: "third", groups: ["E", "H", "I", "J", "K"] } },
+      { id: 81, a: { type: "rank", group: "D", rank: 1 }, b: { type: "third", groups: ["B", "E", "F", "I", "J"] } },
+      { id: 82, a: { type: "rank", group: "G", rank: 1 }, b: { type: "third", groups: ["A", "E", "H", "I", "J"] } },
+      { id: 83, a: { type: "rank", group: "K", rank: 2 }, b: { type: "rank", group: "L", rank: 2 } },
+      { id: 84, a: { type: "rank", group: "H", rank: 1 }, b: { type: "rank", group: "J", rank: 2 } },
+      { id: 85, a: { type: "rank", group: "B", rank: 1 }, b: { type: "third", groups: ["E", "F", "G", "I", "J"] } },
+      { id: 86, a: { type: "rank", group: "J", rank: 1 }, b: { type: "rank", group: "H", rank: 2 } },
+      { id: 87, a: { type: "rank", group: "K", rank: 1 }, b: { type: "third", groups: ["D", "E", "I", "J", "L"] } },
+      { id: 88, a: { type: "rank", group: "D", rank: 2 }, b: { type: "rank", group: "G", rank: 2 } }
+    ];
+
+    const NEXT_ROUNDS = {
+      r16: [
+        { id: 89, a: { type: "winner", match: 74 }, b: { type: "winner", match: 77 } },
+        { id: 90, a: { type: "winner", match: 73 }, b: { type: "winner", match: 75 } },
+        { id: 91, a: { type: "winner", match: 76 }, b: { type: "winner", match: 78 } },
+        { id: 92, a: { type: "winner", match: 79 }, b: { type: "winner", match: 80 } },
+        { id: 93, a: { type: "winner", match: 83 }, b: { type: "winner", match: 84 } },
+        { id: 94, a: { type: "winner", match: 81 }, b: { type: "winner", match: 82 } },
+        { id: 95, a: { type: "winner", match: 86 }, b: { type: "winner", match: 88 } },
+        { id: 96, a: { type: "winner", match: 85 }, b: { type: "winner", match: 87 } }
+      ],
+      qf: [
+        { id: 97, a: { type: "winner", match: 89 }, b: { type: "winner", match: 90 } },
+        { id: 98, a: { type: "winner", match: 93 }, b: { type: "winner", match: 94 } },
+        { id: 99, a: { type: "winner", match: 91 }, b: { type: "winner", match: 92 } },
+        { id: 100, a: { type: "winner", match: 95 }, b: { type: "winner", match: 96 } }
+      ],
+      sf: [
+        { id: 101, a: { type: "winner", match: 97 }, b: { type: "winner", match: 98 } },
+        { id: 102, a: { type: "winner", match: 99 }, b: { type: "winner", match: 100 } }
+      ],
+      third: [
+        { id: 103, a: { type: "loser", match: 101 }, b: { type: "loser", match: 102 } }
+      ],
+      final: [
+        { id: 104, a: { type: "winner", match: 101 }, b: { type: "winner", match: 102 } }
+      ]
+    };
+
+    let state = loadState();
+    let model = {};
+
+    document.querySelectorAll(".tab").forEach((button) => {
+      button.addEventListener("click", () => {
+        document.querySelectorAll(".tab").forEach((item) => item.classList.remove("active"));
+        document.querySelectorAll(".section").forEach((item) => item.classList.remove("active"));
+        button.classList.add("active");
+        document.getElementById(button.dataset.tab).classList.add("active");
+      });
+    });
+
+    document.getElementById("saveBtn").addEventListener("click", () => {
+      saveState();
+      flashButton("saveBtn", "Saved");
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      if (!confirm("Clear every prediction?")) return;
+      state = { groupScores: {}, knockoutScores: {} };
+      saveState();
+      render();
+    });
+
+    document.getElementById("demoBtn").addEventListener("click", () => {
+      fillDemo();
+      saveState();
+      render();
+    });
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) return JSON.parse(saved);
+      } catch (error) {
+        console.warn(error);
+      }
+      return { groupScores: {}, knockoutScores: {} };
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function flashButton(id, text) {
+      const button = document.getElementById(id);
+      const original = button.textContent;
+      button.textContent = text;
+      setTimeout(() => { button.textContent = original; }, 900);
+    }
+
+    function groupMatches() {
+      const matches = [];
+      Object.entries(GROUPS).forEach(([group, teams]) => {
+        GROUP_PAIRINGS.forEach(([homeIndex, awayIndex, matchday], index) => {
+          matches.push({
+            id: `${group}-${index + 1}`,
+            group,
+            matchday,
+            home: teams[homeIndex],
+            away: teams[awayIndex]
+          });
+        });
+      });
+      return matches;
+    }
+
+    function scoreComplete(score) {
+      return score && Number.isInteger(score.home) && Number.isInteger(score.away);
+    }
+
+    function getScore(collection, id) {
+      return collection[id] || {};
+    }
+
+    function setScore(collection, id, side, rawValue) {
+      const value = rawValue === "" ? null : Math.max(0, Number.parseInt(rawValue, 10));
+      collection[id] = collection[id] || {};
+      if (value === null || Number.isNaN(value)) {
+        delete collection[id][side];
+      } else {
+        collection[id][side] = value;
+      }
+      if (!scoreComplete(collection[id])) {
+        delete collection[id].winner;
+      }
+      saveState();
+      render();
+    }
+
+    function baseStats(team, group, seed) {
+      return { team, group, seed, pld: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, gd: 0, pts: 0 };
+    }
+
+    function calculateGroup(group) {
+      const teams = GROUPS[group];
+      const rows = new Map(teams.map((team, index) => [team, baseStats(team, group, index + 1)]));
+      const completed = groupMatches().filter((match) => match.group === group && scoreComplete(state.groupScores[match.id]));
+      completed.forEach((match) => {
+        const score = state.groupScores[match.id];
+        const home = rows.get(match.home);
+        const away = rows.get(match.away);
+        home.pld += 1;
+        away.pld += 1;
+        home.gf += score.home;
+        home.ga += score.away;
+        away.gf += score.away;
+        away.ga += score.home;
+        if (score.home > score.away) {
+          home.w += 1;
+          away.l += 1;
+          home.pts += 3;
+        } else if (score.home < score.away) {
+          away.w += 1;
+          home.l += 1;
+          away.pts += 3;
+        } else {
+          home.d += 1;
+          away.d += 1;
+          home.pts += 1;
+          away.pts += 1;
+        }
+      });
+      rows.forEach((row) => { row.gd = row.gf - row.ga; });
+      return sortGroupRows(Array.from(rows.values()), group);
+    }
+
+    function sortGroupRows(rows, group) {
+      return rows.sort((a, b) => compareTeams(a, b, group));
+    }
+
+    function compareTeams(a, b, group) {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      const head = headToHead([a.team, b.team], group);
+      const ha = head.get(a.team);
+      const hb = head.get(b.team);
+      if (hb.pts !== ha.pts) return hb.pts - ha.pts;
+      if (hb.gd !== ha.gd) return hb.gd - ha.gd;
+      if (hb.gf !== ha.gf) return hb.gf - ha.gf;
+      if (b.gd !== a.gd) return b.gd - a.gd;
+      if (b.gf !== a.gf) return b.gf - a.gf;
+      return a.seed - b.seed;
+    }
+
+    function headToHead(teamNames, group) {
+      const table = new Map(teamNames.map((team) => [team, { pts: 0, gf: 0, ga: 0, gd: 0 }]));
+      groupMatches()
+        .filter((match) => match.group === group && teamNames.includes(match.home) && teamNames.includes(match.away))
+        .forEach((match) => {
+          const score = state.groupScores[match.id];
+          if (!scoreComplete(score)) return;
+          const home = table.get(match.home);
+          const away = table.get(match.away);
+          home.gf += score.home;
+          home.ga += score.away;
+          away.gf += score.away;
+          away.ga += score.home;
+          if (score.home > score.away) home.pts += 3;
+          else if (score.home < score.away) away.pts += 3;
+          else {
+            home.pts += 1;
+            away.pts += 1;
+          }
+        });
+      table.forEach((row) => { row.gd = row.gf - row.ga; });
+      return table;
+    }
+
+    function compareThirds(a, b) {
+      if (b.pts !== a.pts) return b.pts - a.pts;
+      if (b.gd !== a.gd) return b.gd - a.gd;
+      if (b.gf !== a.gf) return b.gf - a.gf;
+      return a.seed - b.seed;
+    }
+
+    function buildModel() {
+      const tables = {};
+      Object.keys(GROUPS).forEach((group) => { tables[group] = calculateGroup(group); });
+      const matches = groupMatches();
+      const completedGroupMatches = matches.filter((match) => scoreComplete(state.groupScores[match.id])).length;
+      const allGroupsComplete = completedGroupMatches === matches.length;
+      const qualified = [];
+      const thirdRankings = Object.keys(GROUPS)
+        .map((group) => ({ ...tables[group][2], place: 3 }))
+        .sort(compareThirds);
+
+      if (allGroupsComplete) {
+        Object.keys(GROUPS).forEach((group) => {
+          qualified.push({ ...tables[group][0], place: 1 });
+          qualified.push({ ...tables[group][1], place: 2 });
+        });
+        thirdRankings.slice(0, 8).forEach((row) => qualified.push(row));
+      }
+
+      const thirdAssignments = allGroupsComplete ? assignThirdSlots(thirdRankings.slice(0, 8)) : {};
+      const knockout = buildKnockout(allGroupsComplete, tables, thirdAssignments);
+      const champion = knockout.results.get(104)?.winner || null;
+
+      return { tables, matches, completedGroupMatches, allGroupsComplete, qualified, thirdRankings, thirdAssignments, knockout, champion };
+    }
+
+    function assignThirdSlots(qualifiedThirds) {
+      const groups = qualifiedThirds.map((row) => row.group);
+      const thirdSlots = R32.filter((match) => match.b.type === "third").map((match) => ({
+        matchId: match.id,
+        candidates: match.b.groups.filter((group) => groups.includes(group))
+      }));
+      const ordered = [...thirdSlots].sort((a, b) => a.candidates.length - b.candidates.length || a.matchId - b.matchId);
+      const rankingIndex = new Map(qualifiedThirds.map((row, index) => [row.group, index]));
+
+      function search(slotIndex, used, assignment) {
+        if (slotIndex === ordered.length) return assignment;
+        const slot = ordered[slotIndex];
+        const candidates = slot.candidates
+          .filter((group) => !used.has(group))
+          .sort((a, b) => rankingIndex.get(a) - rankingIndex.get(b));
+        for (const group of candidates) {
+          const nextUsed = new Set(used);
+          nextUsed.add(group);
+          const nextAssignment = { ...assignment, [slot.matchId]: group };
+          const result = search(slotIndex + 1, nextUsed, nextAssignment);
+          if (result) return result;
+        }
+        return null;
+      }
+
+      return search(0, new Set(), {}) || {};
+    }
+
+    function buildKnockout(allGroupsComplete, tables, thirdAssignments) {
+      const results = new Map();
+      const rounds = {};
+      if (!allGroupsComplete) {
+        return { rounds, results };
+      }
+
+      rounds.r32 = R32.map((match) => resolveMatch(match, tables, thirdAssignments, results));
+      addRoundResults(rounds.r32, results);
+
+      Object.entries(NEXT_ROUNDS).forEach(([round, matches]) => {
+        rounds[round] = matches.map((match) => resolveMatch(match, tables, thirdAssignments, results));
+        addRoundResults(rounds[round], results);
+      });
+
+      return { rounds, results };
+    }
+
+    function addRoundResults(matches, results) {
+      matches.forEach((match) => {
+        if (!match.home || !match.away) return;
+        const score = state.knockoutScores[match.id];
+        if (!scoreComplete(score)) return;
+        let winner = null;
+        if (score.home > score.away) winner = match.home;
+        if (score.away > score.home) winner = match.away;
+        if (score.home === score.away && score.winner) winner = score.winner;
+        if (!winner) return;
+        results.set(match.id, {
+          winner,
+          loser: winner === match.home ? match.away : match.home
+        });
+      });
+    }
+
+    function resolveMatch(match, tables, thirdAssignments, results) {
+      return {
+        id: match.id,
+        home: resolveSlot(match.a, tables, thirdAssignments, results, match.id),
+        away: resolveSlot(match.b, tables, thirdAssignments, results, match.id),
+        homeLabel: slotLabel(match.a),
+        awayLabel: slotLabel(match.b)
+      };
+    }
+
+    function resolveSlot(slot, tables, thirdAssignments, results, matchId) {
+      if (slot.type === "rank") return tables[slot.group][slot.rank - 1].team;
+      if (slot.type === "third") {
+        const group = thirdAssignments[matchId];
+        return group ? tables[group][2].team : null;
+      }
+      if (slot.type === "winner") return results.get(slot.match)?.winner || null;
+      if (slot.type === "loser") return results.get(slot.match)?.loser || null;
+      return null;
+    }
+
+    function slotLabel(slot) {
+      if (slot.type === "rank") return `${slot.rank === 1 ? "Winner" : "Runner-up"} Group ${slot.group}`;
+      if (slot.type === "third") return `3rd Group ${slot.groups.join("/")}`;
+      if (slot.type === "winner") return `Winner Match ${slot.match}`;
+      if (slot.type === "loser") return `Loser Match ${slot.match}`;
+      return "TBD";
+    }
+
+    function render() {
+      model = buildModel();
+      renderMetrics();
+      renderGroups();
+      renderQualified();
+      renderKnockout();
+      renderRules();
+    }
+
+    function renderMetrics() {
+      const knockoutResults = Array.from(model.knockout.results.keys()).length;
+      const next = nextNeededPrediction();
+      document.getElementById("metrics").innerHTML = [
+        metric("Group predictions", `${model.completedGroupMatches} / ${model.matches.length}`),
+        metric("Qualified teams", model.qualified.length ? `${model.qualified.length} / 32` : "Locked"),
+        metric("Knockout predictions", `${knockoutResults} / 32`),
+        metric("Next input", next)
+      ].join("");
+    }
+
+    function metric(label, value) {
+      return `<article class="metric"><span>${label}</span><strong>${value}</strong></article>`;
+    }
+
+    function renderGroups() {
+      document.getElementById("groups").innerHTML = `<div class="groups">${Object.keys(GROUPS).map(renderGroup).join("")}</div>`;
+      bindGroupInputs();
+    }
+
+    function renderGroup(group) {
+      const table = model.tables[group];
+      const matches = model.matches.filter((match) => match.group === group);
+      return `
+        <article class="group-card">
+          <div class="group-head">
+            <h2>Group ${group}</h2>
+            <span class="badge">${group}</span>
+          </div>
+          <table>
+            <thead>
+              <tr><th>#</th><th>Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GF</th><th>GA</th><th>GD</th><th>Pts</th></tr>
+            </thead>
+            <tbody>
+              ${table.map((row, index) => `
+                <tr class="${index < 2 ? "qualified" : index === 2 && model.allGroupsComplete && model.thirdRankings.slice(0, 8).some((third) => third.group === group) ? "third-good" : ""}">
+                  <td>${index + 1}</td><td>${row.team}</td><td>${row.pld}</td><td>${row.w}</td><td>${row.d}</td><td>${row.l}</td><td>${row.gf}</td><td>${row.ga}</td><td>${row.gd}</td><td>${row.pts}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+          <div class="matches">
+            ${matches.map((match) => renderGroupMatch(match)).join("")}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderGroupMatch(match) {
+      const score = getScore(state.groupScores, match.id);
+      return `
+        <div class="match">
+          <strong>${match.home}</strong>
+          <input inputmode="numeric" min="0" type="number" value="${score.home ?? ""}" data-kind="group" data-id="${match.id}" data-side="home" aria-label="${match.home} goals against ${match.away}">
+          <span>:</span>
+          <input inputmode="numeric" min="0" type="number" value="${score.away ?? ""}" data-kind="group" data-id="${match.id}" data-side="away" aria-label="${match.away} goals against ${match.home}">
+          <strong class="right">${match.away}</strong>
+          <small>${match.matchday} - Group ${match.group}</small>
+        </div>
+      `;
+    }
+
+    function bindGroupInputs() {
+      document.querySelectorAll("[data-kind='group']").forEach((input) => {
+        input.addEventListener("change", (event) => {
+          setScore(state.groupScores, event.target.dataset.id, event.target.dataset.side, event.target.value);
+        });
+      });
+    }
+
+    function renderQualified() {
+      const groupsDone = model.allGroupsComplete;
+      document.getElementById("qualified").innerHTML = `
+        <article class="wide-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Next Stage</h2>
+              <p>${groupsDone ? "The top two in each group qualify automatically. The best eight third-place teams also advance." : "Complete every group match score to calculate the 32 teams in the knockout stage."}</p>
+            </div>
+          </div>
+          ${groupsDone ? `
+            <div class="qualified-list">
+              ${model.qualified.map((row) => `<div class="pill"><strong>${row.team}</strong><span>${row.place === 3 ? "3rd" : row.place === 1 ? "1st" : "2nd"} Group ${row.group}</span></div>`).join("")}
+            </div>
+          ` : `<p class="note">Waiting for ${model.matches.length - model.completedGroupMatches} group predictions.</p>`}
+        </article>
+        <article class="wide-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Third-place Ranking</h2>
+              <p>Ranking uses points, goal difference, goals scored, then seed order as a placeholder for fair-play and FIFA ranking.</p>
+            </div>
+          </div>
+          <div class="third-list">
+            ${model.thirdRankings.map((row, index) => `<div class="pill"><strong>${index + 1}. ${row.team}</strong><span>Group ${row.group}, ${row.pts} pts, GD ${row.gd}</span></div>`).join("")}
+          </div>
+        </article>
+      `;
+    }
+
+    function renderKnockout() {
+      if (!model.allGroupsComplete) {
+        document.getElementById("knockout").innerHTML = `<article class="wide-panel"><h2>Knockout Locked</h2><p class="note">Enter every group-stage prediction first. The bracket will appear automatically when the 32 qualifiers are known.</p></article>`;
+        return;
+      }
+
+      const champion = model.champion || "Waiting for final prediction";
+      document.getElementById("knockout").innerHTML = `
+        <div class="champion">
+          <div>
+            <span>Projected champion</span>
+            <h2>${champion}</h2>
+          </div>
+          <button type="button" onclick="document.querySelector('[data-tab=knockout]').scrollIntoView({behavior: 'smooth'})">Bracket</button>
+        </div>
+        ${Object.entries(model.knockout.rounds).map(([round, matches]) => renderRound(round, matches)).join("")}
+      `;
+      bindKnockoutInputs();
+    }
+
+    function renderRound(round, matches) {
+      const completed = matches.filter((match) => model.knockout.results.has(match.id)).length;
+      return `
+        <section class="knockout-round">
+          <div class="round-title">
+            <h2>${ROUND_NAMES[round]}</h2>
+            <span>${completed} / ${matches.length}</span>
+          </div>
+          <div class="ko-grid">
+            ${matches.map((match) => renderKnockoutMatch(match)).join("")}
+          </div>
+        </section>
+      `;
+    }
+
+    function renderKnockoutMatch(match) {
+      const score = getScore(state.knockoutScores, match.id);
+      const locked = !match.home || !match.away;
+      const result = model.knockout.results.get(match.id);
+      const tied = scoreComplete(score) && score.home === score.away;
+      return `
+        <article class="ko-card ${locked ? "locked" : ""}">
+          <h3>Match ${match.id}</h3>
+          <div class="match">
+            <strong>${match.home || match.homeLabel}</strong>
+            <input ${locked ? "disabled" : ""} inputmode="numeric" min="0" type="number" value="${score.home ?? ""}" data-kind="ko" data-id="${match.id}" data-side="home" aria-label="${match.home || match.homeLabel} goals">
+            <span>:</span>
+            <input ${locked ? "disabled" : ""} inputmode="numeric" min="0" type="number" value="${score.away ?? ""}" data-kind="ko" data-id="${match.id}" data-side="away" aria-label="${match.away || match.awayLabel} goals">
+            <strong class="right">${match.away || match.awayLabel}</strong>
+            ${tied ? `
+              <select data-kind="winner" data-id="${match.id}" aria-label="Tie winner for match ${match.id}">
+                <option value="">Select winner after extra time or penalties</option>
+                <option ${score.winner === match.home ? "selected" : ""}>${match.home}</option>
+                <option ${score.winner === match.away ? "selected" : ""}>${match.away}</option>
+              </select>
+            ` : ""}
+          </div>
+          <div class="${result ? "winner" : "note"}">${result ? `Winner: ${result.winner}` : locked ? "Waiting for earlier result" : "Prediction needed"}</div>
+        </article>
+      `;
+    }
+
+    function bindKnockoutInputs() {
+      document.querySelectorAll("[data-kind='ko']").forEach((input) => {
+        input.addEventListener("change", (event) => {
+          setScore(state.knockoutScores, Number(event.target.dataset.id), event.target.dataset.side, event.target.value);
+        });
+      });
+      document.querySelectorAll("[data-kind='winner']").forEach((select) => {
+        select.addEventListener("change", (event) => {
+          const id = Number(event.target.dataset.id);
+          state.knockoutScores[id] = state.knockoutScores[id] || {};
+          if (event.target.value) state.knockoutScores[id].winner = event.target.value;
+          else delete state.knockoutScores[id].winner;
+          saveState();
+          render();
+        });
+      });
+    }
+
+    function renderRules() {
+      document.getElementById("rules").innerHTML = `
+        <article class="wide-panel">
+          <div class="panel-head">
+            <div>
+              <h2>Rules Used</h2>
+              <p>48 teams, 12 groups of four, three group matches per team, 104 matches total.</p>
+            </div>
+          </div>
+          <p class="note">Group points are 3 for a win, 1 for a draw, 0 for a loss. Group ranking uses head-to-head points, head-to-head goal difference, head-to-head goals, overall goal difference, overall goals, then seed order as the fallback. The official later fallbacks are fair-play score and FIFA ranking, which are not predicted here.</p>
+          <p class="note">The knockout stage is single-elimination. If a knockout score is tied, choose the team that wins after extra time or penalties. Third-place slots use the published candidate group constraints and assign the highest-ranked valid third-place teams.</p>
+          <p class="note source">Tournament structure and teams are based on the Wikipedia page checked on June 11, 2026: <a href="https://en.wikipedia.org/wiki/2026_FIFA_World_Cup" target="_blank" rel="noreferrer">2026 FIFA World Cup</a>.</p>
+        </article>
+      `;
+    }
+
+    function nextNeededPrediction() {
+      const missingGroup = model.matches.find((match) => !scoreComplete(state.groupScores[match.id]));
+      if (missingGroup) return `Group ${missingGroup.group}`;
+      if (!model.allGroupsComplete) return "Groups";
+      for (const round of ["r32", "r16", "qf", "sf", "third", "final"]) {
+        const missing = (model.knockout.rounds[round] || []).find((match) => match.home && match.away && !model.knockout.results.has(match.id));
+        if (missing) return `Match ${missing.id}`;
+      }
+      return model.champion || "Done";
+    }
+
+    function fillDemo() {
+      state = { groupScores: {}, knockoutScores: {} };
+      groupMatches().forEach((match, index) => {
+        const home = (index * 7 + match.group.charCodeAt(0)) % 4;
+        const away = (index * 5 + match.group.charCodeAt(0)) % 3;
+        state.groupScores[match.id] = { home, away };
+      });
+      render();
+      const rounds = ["r32", "r16", "qf", "sf", "third", "final"];
+      rounds.forEach((round) => {
+        model.knockout.rounds[round].forEach((match, index) => {
+          if (!match.home || !match.away) return;
+          state.knockoutScores[match.id] = index % 2 === 0 ? { home: 2, away: 1 } : { home: 1, away: 2 };
+        });
+        render();
+      });
+    }
+
+    render();
+  </script>
+</body>
+</html>
