@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>World Cup 2026 Forecast</title>
+  <link rel="stylesheet" href="./worldcup_styles.css">
+</head>
+<body>
+  <header>
+    <div class="header-row">
+      <div>
+        <h1>World Cup 2026 Forecast</h1>
+        <p class="subtitle">Enter predictions and actual scores. The app grades prediction quality, applies official FIFA scores when available, and recalculates the bracket through the final.</p>
+        <div class="status-line" id="statusLine">Loading model data...</div>
+      </div>
+      <div class="controls">
+        <button id="saveBtn" type="button">Save</button>
+        <button id="autoBtn" class="secondary" type="button">Auto Predict</button>
+        <button id="officialBtn" class="secondary" type="button">Refresh Official Scores</button>
+        <button id="resetBtn" class="danger" type="button">Reset</button>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section class="status-grid" id="metrics"></section>
+
+    <nav class="tabs" aria-label="Views">
+      <button class="tab active" type="button" data-tab="groups">Groups</button>
+      <button class="tab" type="button" data-tab="qualified">Qualified</button>
+      <button class="tab" type="button" data-tab="knockout">Knockout</button>
+      <button class="tab" type="button" data-tab="ratings">Model</button>
+      <button class="tab" type="button" data-tab="rules">Rules</button>
+    </nav>
+
+    <section class="section active" id="groups"></section>
+    <section class="section" id="qualified"></section>
+    <section class="section" id="knockout"></section>
+    <section class="section" id="ratings"></section>
+    <section class="section" id="rules"></section>
+  </main>
+
+  <script src="./worldcup_model_data.js"></script>
+  <script src="./worldcup_app.js"></script>
+</body>
+</html>
