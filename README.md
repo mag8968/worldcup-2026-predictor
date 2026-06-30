@@ -1,6 +1,6 @@
 # World Cup 2026 Forecast
 
-A static World Cup 2026 predictor that combines user score predictions, official FIFA results, and an adaptive rule-based model to project group standings and the knockout bracket.
+My simple vibe-coding project with OpenAI Codex. A static World Cup 2026 predictor that combines user score predictions, official FIFA results, and an adaptive rule-based model to project group standings and the knockout bracket.
 
 ## What It Does
 
